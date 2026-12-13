@@ -1,0 +1,102 @@
+name: Test Labs
+
+on:
+  push:
+    branches: [ main, develop ]
+  pull_request:
+    branches: [ main ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.12"]
+
+    steps:
+    - uses: actions/checkout@v4
+
+    - name: Set up Python ${{ matrix.python-version }}
+      uses: actions/setup-python@v4
+      with:
+        python-version: ${{ matrix.python-version }}
+
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        pip install -r requirements.txt
+        pip install flake8 mypy
+
+    - name: Test Lab 1
+      run: |
+        if [ -d "lab1" ] && [ -n "$(find lab1 -name 'test_*.py' -o -name '*_test.py')" ]; then
+          echo "Running Lab 1 tests..."
+          python -m pytest lab1/ -v
+        else
+          echo "No tests found for Lab 1, skipping..."
+        fi
+
+    - name: Test Lab 2
+      run: |
+        if [ -d "lab2" ] && [ -n "$(find lab2 -name 'test_*.py' -o -name '*_test.py')" ]; then
+          echo "Running Lab 2 tests..."
+          python -m pytest lab2/ -v
+        else
+          echo "No tests found for Lab 2, skipping..."
+        fi
+
+    - name: Lint Lab 3 with flake8
+      run: |
+        if [ -d "lab3" ]; then
+          echo "Running flake8 for Lab 3..."
+          flake8 lab3/ --exclude=lab3/test_lab3.py --count --show-source --statistics
+          flake8 lab3/ --exclude=lab3/test_lab3.py --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+        else
+          echo "Lab 3 directory not found, skipping flake8..."
+        fi
+
+    - name: Type check Lab 3 with mypy
+      run: |
+        if [ -d "lab3" ]; then
+          echo "Running mypy for Lab 3..."
+          mypy lab3/ --exclude test_lab3.py --strict
+        else
+          echo "Lab 3 directory not found, skipping mypy..."
+        fi
+
+    - name: Test Lab 3
+      run: |
+        if [ -d "lab3" ] && [ -n "$(find lab3 -name 'test_*.py' -o -name '*_test.py')" ]; then
+          echo "Running Lab 3 tests..."
+          python -m pytest lab3/ -v
+        else
+          echo "No tests found for Lab 3, skipping..."
+        fi
+
+    - name: Lint Lab 4 with flake8
+      run: |
+        if [ -d "lab4" ]; then
+          echo "Running flake8 for Lab 4..."
+          flake8 lab4/ --exclude=lab4/test_lab4.py --count --show-source --statistics
+          flake8 lab4/ --exclude=lab4/test_lab4.py --count --exit-zero --max-complexity=10 --max-line-length=127 --statistics
+        else
+          echo "Lab 4 directory not found, skipping flake8..."
+        fi
+
+    - name: Type check Lab 4 with mypy
+      run: |
+        if [ -d "lab4" ]; then
+          echo "Running mypy for Lab 4..."
+          mypy lab4/ --exclude test_lab4.py --strict
+        else
+          echo "Lab 4 directory not found, skipping mypy..."
+        fi
+
+    - name: Test Lab 4
+      run: |
+        if [ -d "lab4" ] && [ -n "$(find lab4 -name 'test_*.py' -o -name '*_test.py')" ]; then
+          echo "Running Lab 4 tests..."
+          python -m pytest lab4/ -v
+        else
+          echo "No tests found for Lab 4, skipping..."
+        fi
